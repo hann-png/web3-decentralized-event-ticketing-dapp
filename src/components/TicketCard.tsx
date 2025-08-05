@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, MapPin, Coins, Tag, ExternalLink } from 'lucide-react';
+import { Calendar, MapPin, Share2, DollarSign, QrCode, MoreVertical } from 'lucide-react';
 import { Ticket } from '../types';
 
 interface TicketCardProps {
@@ -9,22 +9,34 @@ interface TicketCardProps {
 }
 
 const TicketCard: React.FC<TicketCardProps> = ({ ticket, onResell, onTransfer }) => {
+  const isPastEvent = new Date(ticket.event.date) < new Date();
+  const profitLoss = ticket.salePrice ? ticket.salePrice - ticket.purchasePrice : 0;
+
   return (
-    <div className="glass-card rounded-2xl overflow-hidden hover:scale-105 transition-all duration-300">
+    <div className="card overflow-hidden">
       <div className="relative">
         <img
           src={ticket.event.image}
           alt={ticket.event.title}
-          className="w-full h-32 object-cover"
+          className="w-full h-32 sm:h-40 object-cover"
         />
-        <div className="absolute top-3 right-3">
-          <span className="glass px-2 py-1 rounded-full text-xs font-medium text-green-600">
-            NFT #{ticket.tokenId}
+        <div className="absolute top-3 left-3">
+          <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+            isPastEvent 
+              ? 'bg-gray-500 text-white' 
+              : 'bg-green-500 text-white'
+          }`}>
+            {isPastEvent ? 'Past Event' : 'Upcoming'}
           </span>
         </div>
+        <div className="absolute top-3 right-3">
+          <button className="p-1.5 bg-white/90 backdrop-blur-sm rounded-full text-gray-700 hover:bg-white">
+            <MoreVertical className="w-4 h-4" />
+          </button>
+        </div>
         {ticket.isForSale && (
-          <div className="absolute top-3 left-3">
-            <span className="bg-red-500 text-white px-2 py-1 rounded-full text-xs font-medium">
+          <div className="absolute bottom-3 left-3">
+            <span className="bg-blue-500 text-white px-2 py-1 rounded-full text-xs font-medium">
               For Sale
             </span>
           </div>
@@ -32,48 +44,68 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket, onResell, onTransfer })
       </div>
       
       <div className="p-4">
-        <h3 className="text-lg font-bold text-gray-800 mb-2">{ticket.event.title}</h3>
+        <h3 className="font-bold text-gray-900 mb-1 line-clamp-1">{ticket.event.title}</h3>
+        <p className="text-sm text-gray-600 mb-3">NFT ID: #{ticket.tokenId}</p>
         
         <div className="space-y-2 mb-4">
           <div className="flex items-center space-x-2 text-gray-600">
-            <Calendar className="w-3 h-3" />
-            <span className="text-xs">{new Date(ticket.event.date).toLocaleDateString()}</span>
+            <Calendar className="w-4 h-4 flex-shrink-0" />
+            <span className="text-sm">{new Date(ticket.event.date).toLocaleDateString()}</span>
           </div>
           <div className="flex items-center space-x-2 text-gray-600">
-            <MapPin className="w-3 h-3" />
-            <span className="text-xs">{ticket.event.location}</span>
-          </div>
-          <div className="flex items-center space-x-2 text-gray-600">
-            <Coins className="w-3 h-3" />
-            <span className="text-xs">Purchased for {ticket.purchasePrice} ETH</span>
+            <MapPin className="w-4 h-4 flex-shrink-0" />
+            <span className="text-sm truncate">{ticket.event.location}</span>
           </div>
         </div>
 
-        {ticket.isForSale && (
-          <div className="glass p-3 rounded-lg mb-4">
-            <div className="flex items-center space-x-2 text-red-600">
-              <Tag className="w-4 h-4" />
-              <span className="font-medium">Sale Price: {ticket.salePrice} ETH</span>
-            </div>
+        {/* Price Information */}
+        <div className="bg-gray-50 rounded-lg p-3 mb-4">
+          <div className="flex justify-between items-center mb-2">
+            <span className="text-sm text-gray-600">Purchase Price</span>
+            <span className="font-medium">{ticket.purchasePrice} ETH</span>
           </div>
-        )}
+          {ticket.isForSale && ticket.salePrice && (
+            <>
+              <div className="flex justify-between items-center mb-2">
+                <span className="text-sm text-gray-600">Sale Price</span>
+                <span className="font-medium">{ticket.salePrice} ETH</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm text-gray-600">Potential Profit</span>
+                <span className={`font-medium ${profitLoss >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  {profitLoss >= 0 ? '+' : ''}{profitLoss.toFixed(3)} ETH
+                </span>
+              </div>
+            </>
+          )}
+        </div>
 
-        <div className="flex space-x-2">
-          <button
-            onClick={() => onResell(ticket.id)}
-            className="flex-1 glass-button px-3 py-2 rounded-lg text-sm font-medium text-blue-600 hover:text-blue-700"
-          >
-            {ticket.isForSale ? 'Update Price' : 'Resell'}
-          </button>
-          <button
-            onClick={() => onTransfer(ticket.id)}
-            className="flex-1 glass-button px-3 py-2 rounded-lg text-sm font-medium text-green-600 hover:text-green-700"
-          >
-            Transfer
-          </button>
-          <button className="glass-button px-3 py-2 rounded-lg text-gray-600 hover:text-gray-700">
-            <ExternalLink className="w-4 h-4" />
-          </button>
+        {/* Action Buttons */}
+        <div className="grid grid-cols-2 gap-2">
+          {!isPastEvent && (
+            <>
+              <button
+                onClick={() => onResell(ticket.id)}
+                className="btn-outline flex items-center justify-center space-x-1 text-sm"
+              >
+                <DollarSign className="w-4 h-4" />
+                <span>{ticket.isForSale ? 'Update Price' : 'Resell'}</span>
+              </button>
+              <button
+                onClick={() => onTransfer(ticket.id)}
+                className="btn-outline flex items-center justify-center space-x-1 text-sm"
+              >
+                <Share2 className="w-4 h-4" />
+                <span>Transfer</span>
+              </button>
+            </>
+          )}
+          {isPastEvent && (
+            <button className="btn-secondary flex items-center justify-center space-x-1 text-sm col-span-2">
+              <QrCode className="w-4 h-4" />
+              <span>View Ticket</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

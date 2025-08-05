@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { Sparkles, Send, Bot, User, Scan, TrendingUp } from 'lucide-react';
-import { mockEvents } from '../data/mockData';
+import { Send, Bot, User, Sparkles, MessageCircle } from 'lucide-react';
 
 interface Message {
   id: string;
-  type: 'user' | 'ai';
-  content: string;
+  text: string;
+  sender: 'user' | 'ai';
   timestamp: Date;
 }
 
@@ -13,162 +12,202 @@ const AIAssistant: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
-      type: 'ai',
-      content: 'Hello! I\'m your Non-Fungible Agent. I can analyze your ticket ownership history and recommend events based on your preferences. How can I help you today?',
+      text: "Hello! I'm your AI Ticket Assistant. I can help you find events, understand NFT ticketing, check resale values, and answer questions about blockchain ticketing. What would you like to know?",
+      sender: 'ai',
       timestamp: new Date()
     }
   ]);
-  const [inputMessage, setInputMessage] = useState('');
-  const [isScanning, setIsScanning] = useState(false);
+  const [inputText, setInputText] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
 
-  const handleSendMessage = () => {
-    if (!inputMessage.trim()) return;
+  const handleSendMessage = async () => {
+    if (!inputText.trim()) return;
 
     const userMessage: Message = {
       id: Date.now().toString(),
-      type: 'user',
-      content: inputMessage,
+      text: inputText,
+      sender: 'user',
       timestamp: new Date()
     };
 
     setMessages(prev => [...prev, userMessage]);
-    setInputMessage('');
+    setInputText('');
+    setIsTyping(true);
 
     // Simulate AI response
     setTimeout(() => {
       const aiResponse: Message = {
         id: (Date.now() + 1).toString(),
-        type: 'ai',
-        content: generateAIResponse(inputMessage),
+        text: getAIResponse(inputText),
+        sender: 'ai',
         timestamp: new Date()
       };
       setMessages(prev => [...prev, aiResponse]);
-    }, 1000);
+      setIsTyping(false);
+    }, 1500);
   };
 
-  const generateAIResponse = (userInput: string): string => {
-    const input = userInput.toLowerCase();
+  const getAIResponse = (input: string): string => {
+    const lowerInput = input.toLowerCase();
     
-    if (input.includes('recommend') || input.includes('suggest')) {
-      return 'Based on your ticket history, I recommend the Blockchain Summit 2024. You\'ve shown interest in technology events, and this summit features cutting-edge discussions on DeFi and Web3. The event has a 68% attendance rate and tickets are priced at 0.5 ETH.';
+    if (lowerInput.includes('nft') || lowerInput.includes('blockchain')) {
+      return "NFT tickets are unique digital tokens on the blockchain that represent ownership of event tickets. They can't be duplicated, provide proof of authenticity, and can be resold with built-in price caps to prevent scalping.";
     }
     
-    if (input.includes('history') || input.includes('tickets')) {
-      return 'I can see you own 2 NFT tickets: Blockchain Summit 2024 (Token #1001) and DeFi Music Festival (Token #1002, currently listed for resale). Your portfolio shows a preference for technology and music events.';
+    if (lowerInput.includes('resell') || lowerInput.includes('price')) {
+      return "You can resell your NFT tickets on our marketplace! The smart contract enforces a maximum resale price of 1.5x the original price to prevent scalping. This protects fans while allowing fair market pricing.";
     }
     
-    if (input.includes('price') || input.includes('value')) {
-      return 'Your current ticket portfolio is valued at approximately 0.8 ETH. The DeFi Music Festival ticket has appreciated 33% since purchase and could sell for up to 0.45 ETH based on current market trends.';
+    if (lowerInput.includes('transfer') || lowerInput.includes('send')) {
+      return "To transfer a ticket, go to 'My Tickets', select the ticket you want to transfer, and click 'Transfer'. You'll need the recipient's wallet address. The transfer is instant and recorded on the blockchain.";
     }
     
-    return 'I understand you\'re interested in event recommendations. I analyze your ticket ownership patterns, event attendance history, and market trends to suggest events you might enjoy. Would you like me to scan your wallet for a personalized recommendation?';
+    if (lowerInput.includes('event') || lowerInput.includes('find')) {
+      return "Browse our Events page to discover amazing events! You can filter by category (Technology, Music, Art, Gaming) and search by keywords. Each event shows availability, pricing, and venue details.";
+    }
+    
+    if (lowerInput.includes('wallet') || lowerInput.includes('connect')) {
+      return "Connect your MetaMask or compatible Web3 wallet to mint tickets, view your collection, and participate in the marketplace. Make sure you have enough ETH for ticket purchases and gas fees.";
+    }
+    
+    return "I can help you with NFT ticketing, finding events, reselling tickets, wallet connections, and blockchain questions. What specific topic would you like to explore?";
   };
 
-  const handleWalletScan = () => {
-    setIsScanning(true);
-    setTimeout(() => {
-      setIsScanning(false);
-      const scanMessage: Message = {
-        id: Date.now().toString(),
-        type: 'ai',
-        content: '🔍 Wallet scan complete! I found 2 NFT tickets in your wallet. Based on your ownership of technology and music event tickets, I recommend:\n\n1. Web3 Gaming Convention (0.4 ETH) - 85% match\n2. NFT Art Gallery Opening (0.2 ETH) - 72% match\n\nBoth events align with your interests in emerging technologies and creative applications of blockchain.',
-        timestamp: new Date()
-      };
-      setMessages(prev => [...prev, scanMessage]);
-    }, 3000);
-  };
+  const quickQuestions = [
+    "How do NFT tickets work?",
+    "Can I resell my tickets?",
+    "How to transfer tickets?",
+    "What events are available?"
+  ];
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="glass-card rounded-2xl p-6 mb-6">
-        <div className="flex items-center space-x-3 mb-6">
+    <div className="max-w-4xl mx-auto space-y-6">
+      {/* Header */}
+      <div className="text-center">
+        <div className="flex items-center justify-center space-x-3 mb-4">
           <div className="p-3 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl">
             <Sparkles className="w-6 h-6 text-white" />
           </div>
-          <div>
-            <h2 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-              AI Ticket Assistant
-            </h2>
-            <p className="text-gray-600">Your Non-Fungible Agent for personalized event recommendations</p>
-          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">AI Ticket Assistant</h1>
         </div>
-
-        <div className="grid md:grid-cols-2 gap-4 mb-6">
-          <button
-            onClick={handleWalletScan}
-            disabled={isScanning}
-            className="glass-button p-4 rounded-xl flex items-center space-x-3 hover:scale-105 transition-all duration-300"
-          >
-            <Scan className={`w-5 h-5 text-blue-600 ${isScanning ? 'animate-spin' : ''}`} />
-            <div className="text-left">
-              <p className="font-medium text-gray-800">Scan Wallet</p>
-              <p className="text-sm text-gray-600">Analyze your NFT tickets</p>
-            </div>
-          </button>
-
-          <div className="glass p-4 rounded-xl">
-            <div className="flex items-center space-x-3">
-              <TrendingUp className="w-5 h-5 text-green-600" />
-              <div>
-                <p className="font-medium text-gray-800">Portfolio Value</p>
-                <p className="text-sm text-gray-600">0.8 ETH (+12.5%)</p>
-              </div>
-            </div>
-          </div>
-        </div>
+        <p className="text-gray-600">Get help with NFT ticketing, events, and blockchain questions</p>
       </div>
 
-      <div className="glass-card rounded-2xl overflow-hidden">
-        <div className="h-96 overflow-y-auto p-6 space-y-4">
+      {/* Chat Container */}
+      <div className="card">
+        {/* Messages */}
+        <div className="h-96 sm:h-[500px] overflow-y-auto p-4 space-y-4">
           {messages.map((message) => (
             <div
               key={message.id}
               className={`flex items-start space-x-3 ${
-                message.type === 'user' ? 'flex-row-reverse space-x-reverse' : ''
+                message.sender === 'user' ? 'flex-row-reverse space-x-reverse' : ''
               }`}
             >
-              <div className={`p-2 rounded-lg ${
-                message.type === 'user' 
-                  ? 'bg-blue-500 text-white' 
-                  : 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
+              <div className={`p-2 rounded-full flex-shrink-0 ${
+                message.sender === 'user' 
+                  ? 'bg-blue-100' 
+                  : 'bg-gradient-to-r from-purple-100 to-pink-100'
               }`}>
-                {message.type === 'user' ? (
-                  <User className="w-4 h-4" />
+                {message.sender === 'user' ? (
+                  <User className="w-5 h-5 text-blue-600" />
                 ) : (
-                  <Bot className="w-4 h-4" />
+                  <Bot className="w-5 h-5 text-purple-600" />
                 )}
               </div>
-              <div className={`flex-1 ${message.type === 'user' ? 'text-right' : ''}`}>
-                <div className={`glass-card p-4 rounded-xl ${
-                  message.type === 'user' ? 'bg-blue-50/50' : 'bg-purple-50/50'
+              <div className={`max-w-xs sm:max-w-md lg:max-w-lg ${
+                message.sender === 'user' ? 'text-right' : ''
+              }`}>
+                <div className={`p-3 rounded-2xl ${
+                  message.sender === 'user'
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-gray-100 text-gray-900'
                 }`}>
-                  <p className="text-gray-800 whitespace-pre-line">{message.content}</p>
-                  <p className="text-xs text-gray-500 mt-2">
-                    {message.timestamp.toLocaleTimeString()}
-                  </p>
+                  <p className="text-sm">{message.text}</p>
                 </div>
+                <p className="text-xs text-gray-500 mt-1">
+                  {message.timestamp.toLocaleTimeString([], { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                  })}
+                </p>
               </div>
             </div>
           ))}
+          
+          {isTyping && (
+            <div className="flex items-start space-x-3">
+              <div className="p-2 rounded-full bg-gradient-to-r from-purple-100 to-pink-100">
+                <Bot className="w-5 h-5 text-purple-600" />
+              </div>
+              <div className="bg-gray-100 p-3 rounded-2xl">
+                <div className="flex space-x-1">
+                  <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                  <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                  <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
-        <div className="p-6 border-t border-white/20">
+        {/* Quick Questions */}
+        {messages.length === 1 && (
+          <div className="px-4 pb-4">
+            <p className="text-sm text-gray-600 mb-3">Quick questions to get started:</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {quickQuestions.map((question, index) => (
+                <button
+                  key={index}
+                  onClick={() => setInputText(question)}
+                  className="text-left p-2 text-sm bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors duration-200"
+                >
+                  {question}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Input */}
+        <div className="border-t border-gray-200 p-4">
           <div className="flex space-x-3">
             <input
               type="text"
-              value={inputMessage}
-              onChange={(e) => setInputMessage(e.target.value)}
+              value={inputText}
+              onChange={(e) => setInputText(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
-              placeholder="Ask about event recommendations, ticket analysis, or market trends..."
-              className="flex-1 glass-input px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+              placeholder="Ask me anything about NFT ticketing..."
+              className="input flex-1"
+              disabled={isTyping}
             />
             <button
               onClick={handleSendMessage}
-              className="glass-button px-6 py-3 rounded-lg text-blue-600 hover:text-blue-700 transition-all duration-300"
+              disabled={!inputText.trim() || isTyping}
+              className="btn-primary px-4 py-2 flex items-center space-x-2"
             >
-              <Send className="w-5 h-5" />
+              <Send className="w-4 h-4" />
             </button>
           </div>
+        </div>
+      </div>
+
+      {/* Features */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="card p-4 text-center">
+          <MessageCircle className="w-8 h-8 text-blue-600 mx-auto mb-2" />
+          <h3 className="font-semibold text-gray-900 mb-1">Smart Assistance</h3>
+          <p className="text-sm text-gray-600">Get instant answers about NFT ticketing and events</p>
+        </div>
+        <div className="card p-4 text-center">
+          <Bot className="w-8 h-8 text-purple-600 mx-auto mb-2" />
+          <h3 className="font-semibold text-gray-900 mb-1">24/7 Support</h3>
+          <p className="text-sm text-gray-600">Available anytime to help with your questions</p>
+        </div>
+        <div className="card p-4 text-center">
+          <Sparkles className="w-8 h-8 text-pink-600 mx-auto mb-2" />
+          <h3 className="font-semibold text-gray-900 mb-1">Personalized</h3>
+          <p className="text-sm text-gray-600">Tailored responses based on your needs</p>
         </div>
       </div>
     </div>

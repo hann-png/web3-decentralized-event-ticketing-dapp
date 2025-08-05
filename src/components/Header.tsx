@@ -1,5 +1,5 @@
-import React from 'react';
-import { Wallet, Ticket, Sparkles } from 'lucide-react';
+import React, { useState } from 'react';
+import { Wallet, Ticket, Sparkles, Menu, X } from 'lucide-react';
 import { useWallet } from '../hooks/useWallet';
 
 interface HeaderProps {
@@ -9,86 +9,125 @@ interface HeaderProps {
 
 const Header: React.FC<HeaderProps> = ({ currentView, setCurrentView }) => {
   const { wallet, connectWallet, disconnectWallet } = useWallet();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const navItems = [
+    { id: 'events', label: 'Events', icon: null },
+    { id: 'tickets', label: 'My Tickets', icon: null },
+    { id: 'ai-assistant', label: 'AI Assistant', icon: Sparkles },
+  ];
 
   return (
-    <header className="glass-card rounded-2xl p-6 mb-8">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-3">
-          <div className="p-2 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-xl">
-            <Ticket className="w-8 h-8 text-white" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">
-              TicketChain
-            </h1>
-            <p className="text-sm text-gray-600">Decentralized Event Ticketing</p>
-          </div>
-        </div>
-
-        <nav className="hidden md:flex items-center space-x-6">
-          <button
-            onClick={() => setCurrentView('events')}
-            className={`px-4 py-2 rounded-lg transition-all duration-300 ${
-              currentView === 'events'
-                ? 'glass-button text-blue-600 font-medium'
-                : 'text-gray-600 hover:text-blue-600'
-            }`}
-          >
-            Events
-          </button>
-          <button
-            onClick={() => setCurrentView('tickets')}
-            className={`px-4 py-2 rounded-lg transition-all duration-300 ${
-              currentView === 'tickets'
-                ? 'glass-button text-blue-600 font-medium'
-                : 'text-gray-600 hover:text-blue-600'
-            }`}
-          >
-            My Tickets
-          </button>
-          <button
-            onClick={() => setCurrentView('ai-assistant')}
-            className={`px-4 py-2 rounded-lg transition-all duration-300 flex items-center space-x-2 ${
-              currentView === 'ai-assistant'
-                ? 'glass-button text-blue-600 font-medium'
-                : 'text-gray-600 hover:text-blue-600'
-            }`}
-          >
-            <Sparkles className="w-4 h-4" />
-            <span>AI Assistant</span>
-          </button>
-        </nav>
-
-        <div className="flex items-center space-x-4">
-          {wallet.isConnected ? (
-            <div className="flex items-center space-x-3">
-              <div className="glass-card px-4 py-2 rounded-lg">
-                <p className="text-sm text-gray-600">Balance</p>
-                <p className="font-semibold">{wallet.balance} ETH</p>
-              </div>
-              <div className="glass-card px-4 py-2 rounded-lg">
-                <p className="text-sm text-gray-600">Address</p>
-                <p className="font-mono text-sm">
-                  {wallet.address?.slice(0, 6)}...{wallet.address?.slice(-4)}
-                </p>
-              </div>
-              <button
-                onClick={disconnectWallet}
-                className="glass-button px-4 py-2 rounded-lg text-red-600 hover:text-red-700"
-              >
-                Disconnect
-              </button>
+    <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16">
+          {/* Logo */}
+          <div className="flex items-center space-x-3">
+            <div className="p-2 bg-blue-600 rounded-lg">
+              <Ticket className="w-6 h-6 text-white" />
             </div>
-          ) : (
+            <div>
+              <h1 className="text-xl font-bold text-gray-900">TicketChain</h1>
+              <p className="text-xs text-gray-500 hidden sm:block">Decentralized Ticketing</p>
+            </div>
+          </div>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center space-x-1">
+            {navItems.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => setCurrentView(item.id)}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 flex items-center space-x-2 ${
+                  currentView === item.id
+                    ? 'bg-blue-50 text-blue-700'
+                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                }`}
+              >
+                {item.icon && <item.icon className="w-4 h-4" />}
+                <span>{item.label}</span>
+              </button>
+            ))}
+          </nav>
+
+          {/* Wallet Connection */}
+          <div className="flex items-center space-x-4">
+            {wallet.isConnected ? (
+              <div className="hidden sm:flex items-center space-x-3">
+                <div className="text-right">
+                  <p className="text-sm font-medium text-gray-900">{wallet.balance} ETH</p>
+                  <p className="text-xs text-gray-500">
+                    {wallet.address?.slice(0, 6)}...{wallet.address?.slice(-4)}
+                  </p>
+                </div>
+                <button
+                  onClick={disconnectWallet}
+                  className="btn-outline text-sm"
+                >
+                  Disconnect
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={connectWallet}
+                className="btn-primary flex items-center space-x-2"
+              >
+                <Wallet className="w-4 h-4" />
+                <span className="hidden sm:inline">Connect Wallet</span>
+              </button>
+            )}
+
+            {/* Mobile menu button */}
             <button
-              onClick={connectWallet}
-              className="glass-button px-6 py-3 rounded-lg flex items-center space-x-2 text-blue-600 hover:text-blue-700 font-medium"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="md:hidden p-2 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-50"
             >
-              <Wallet className="w-5 h-5" />
-              <span>Connect Wallet</span>
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
-          )}
+          </div>
         </div>
+
+        {/* Mobile Navigation */}
+        {mobileMenuOpen && (
+          <div className="md:hidden py-4 border-t border-gray-200">
+            <nav className="space-y-2">
+              {navItems.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => {
+                    setCurrentView(item.id);
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`w-full text-left px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 flex items-center space-x-2 ${
+                    currentView === item.id
+                      ? 'bg-blue-50 text-blue-700'
+                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                  }`}
+                >
+                  {item.icon && <item.icon className="w-4 h-4" />}
+                  <span>{item.label}</span>
+                </button>
+              ))}
+            </nav>
+            
+            {wallet.isConnected && (
+              <div className="mt-4 pt-4 border-t border-gray-200">
+                <div className="px-4 py-2">
+                  <p className="text-sm font-medium text-gray-900">{wallet.balance} ETH</p>
+                  <p className="text-xs text-gray-500 mb-2">
+                    {wallet.address?.slice(0, 6)}...{wallet.address?.slice(-4)}
+                  </p>
+                  <button
+                    onClick={disconnectWallet}
+                    className="btn-outline text-sm w-full"
+                  >
+                    Disconnect Wallet
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </header>
   );
